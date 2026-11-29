@@ -12,7 +12,7 @@ const listingSelect = "id,business_name,last_verified_at,category,municipality,p
 const LISTING_BATCH_SIZE = 1000;
 
 export const dynamic = "force-dynamic";
-export const revalidate = 3600;
+export const revalidate = 21600;
 
 const getSitemapRows = unstable_cache(
 async () => {
@@ -41,7 +41,7 @@ listings,
 };
 },
 ["sitemap-rows"],
-{ revalidate: 3600 },
+  { revalidate: 21600 },
 );
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

@@ -4,7 +4,9 @@ import { SIARGAO_MUNICIPALITIES } from "@/lib/siargao-municipalities";
 import { getIndexableUniqueBusinessListings } from "@/lib/listing-completeness";
 
 const SUPABASE_PAGE_SIZE = 1000;
-const CACHE_REVALIDATE_SECONDS = 900;
+// Category and municipality facets are directory-wide aggregates. Refreshing them
+// hourly keeps the public counts current enough while avoiding repeated full scans.
+const CACHE_REVALIDATE_SECONDS = 3600;
 
 type ListingFacetRow = {
   category: string | null;

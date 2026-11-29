@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { MapPin, Phone, Mail, Globe, ShieldCheck, Building2, CalendarCheck } from "lucide-react";
@@ -11,7 +10,6 @@ import BusinessListingCard, { formatLastChecked } from "@/components/BusinessLis
 import PublicSiteHeader from "@/components/PublicSiteHeader";
 import {
   getBusinessListingValueScore,
-  getIndexableUniqueBusinessListings,
   isIndexableBusinessListing,
 } from "@/lib/listing-completeness";
 import { getSiteUrl } from "@/lib/site-url";
@@ -75,29 +73,11 @@ for (let from = 0; from < 5000; from += LISTING_BATCH_SIZE) {
 return listings;
 }
 
-const getIndexableListingSlugs = unstable_cache(
-async () => {
-const supabase = await getClient();
-if (!supabase) return [] as string[];
-
-const data = await getAllListingRows(supabase);
-
-return getIndexableUniqueBusinessListings(data).map((listing) =>
-  businessNameToListingSlug(listing.business_name),
-);
-},
-["indexable-listing-slugs-v2"],
-{ revalidate: 1800 },
-);
-
 export async function generateStaticParams() {
-const slugs = await getIndexableListingSlugs();
-
-return slugs
-  .filter((slug) => {
-    return Boolean(slug);
-  })
-  .map((slug) => ({ id: slug }));
+// Listing URLs are generated on demand and cached with the route revalidation
+// window. Pre-rendering the full directory during each deployment fans out into
+// many simultaneous Supabase reads and has caused build-time database timeouts.
+return [];
 }
 
 function getSlugSearchTokens(slug: string) {
@@ -181,36 +161,49 @@ async function getRelatedListings(listing: Listing): Promise<Listing[]> {
 const supabase = await getClient();
 if (!supabase) return [];
 
-const [sameCategoryAndMunicipality, sameMunicipality, sameCategory] = await Promise.all([
-  supabase
-    .from("business_listings")
-    .select("id,business_name,category,municipality,phone,website_url,address,email,services")
-    .neq("id", listing.id)
-    .ilike("municipality", `%${listing.municipality || ""}%`)
-    .ilike("category", `%${listing.category || ""}%`)
-    .order("id", { ascending: false })
-    .limit(6),
-  supabase
-    .from("business_listings")
-    .select("id,business_name,category,municipality,phone,website_url,address,email,services")
-    .neq("id", listing.id)
-    .ilike("municipality", `%${listing.municipality || ""}%`)
-    .order("id", { ascending: false })
-    .limit(8),
-  supabase
-    .from("business_listings")
-    .select("id,business_name,category,municipality,phone,website_url,address,email,services")
-    .neq("id", listing.id)
-    .ilike("category", `%${listing.category || ""}%`)
-    .order("id", { ascending: false })
-    .limit(8),
-]);
+const relatedListingFields = "id,business_name,category,municipality,phone,website_url,address,email,services";
+const relatedQueries = [];
 
-  const merged = [
-    ...(sameCategoryAndMunicipality.data || []),
-    ...(sameMunicipality.data || []),
-    ...(sameCategory.data || []),
-  ] as Listing[];
+if (listing.municipality && listing.category) {
+  relatedQueries.push(
+    supabase
+      .from("business_listings")
+      .select(relatedListingFields)
+      .neq("id", listing.id)
+      .eq("municipality", listing.municipality)
+      .eq("category", listing.category)
+      .order("id", { ascending: false })
+      .limit(6),
+  );
+}
+
+if (listing.municipality) {
+  relatedQueries.push(
+    supabase
+      .from("business_listings")
+      .select(relatedListingFields)
+      .neq("id", listing.id)
+      .eq("municipality", listing.municipality)
+      .order("id", { ascending: false })
+      .limit(8),
+  );
+}
+
+if (listing.category) {
+  relatedQueries.push(
+    supabase
+      .from("business_listings")
+      .select(relatedListingFields)
+      .neq("id", listing.id)
+      .eq("category", listing.category)
+      .order("id", { ascending: false })
+      .limit(8),
+  );
+}
+
+const relatedResults = await Promise.all(relatedQueries);
+
+  const merged = relatedResults.flatMap((result) => result.data || []) as Listing[];
 
   const seenSlugs = new Set<string>();
   const deduped = merged.filter((item) => {
@@ -246,8 +239,7 @@ const description = buildListingSeoDescription(
 );
 const baseUrl = getSiteUrl();
 const canonicalPath = listingHref(listing);
-const indexableSlugs = await getIndexableListingSlugs();
-const shouldIndex = indexableSlugs.includes(businessNameToListingSlug(listing.business_name));
+const shouldIndex = isIndexableBusinessListing(listing);
 
 return {
     title,

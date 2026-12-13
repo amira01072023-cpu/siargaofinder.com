@@ -2,13 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Home, Search, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase-browser";
 
 export default function AdminLoginPage() {
   const supabase = createClient();
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState("");
@@ -61,8 +59,10 @@ export default function AdminLoginPage() {
       return;
     }
 
-    router.push(getSafeAdminRedirect());
-    router.refresh();
+    // Let the browser send the freshly written Supabase session cookie on a
+    // full request. The admin middleware validates that cookie before it
+    // admits the protected workspace.
+    window.location.assign(getSafeAdminRedirect());
   };
 
   return (

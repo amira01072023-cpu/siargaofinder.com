@@ -38,24 +38,25 @@ export async function middleware(req: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        get(name: string) {
-          return req.cookies.get(name)?.value;
+        getAll() {
+          return req.cookies.getAll();
         },
-        set(name: string, value: string, options: Record<string, unknown>) {
-          res.cookies.set({ name, value, ...options });
-        },
-        remove(name: string, options: Record<string, unknown>) {
-          res.cookies.set({ name, value: "", ...options });
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            res.cookies.set({ name, value, ...options });
+          });
         },
       },
     }
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Verify the signed access-token claims rather than depending on a
+  // user-record lookup for every protected navigation. This keeps a valid
+  // admin session usable when Supabase Auth is briefly slow.
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const email = typeof claimsData?.claims.email === "string" ? claimsData.claims.email : null;
 
-  if (!user || !isAdminEmail(user.email)) {
+  if (!email || !isAdminEmail(email)) {
     const url = req.nextUrl.clone();
     url.pathname = "/admin/login";
     url.searchParams.set("redirectedFrom", req.nextUrl.pathname);

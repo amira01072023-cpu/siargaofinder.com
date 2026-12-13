@@ -298,7 +298,17 @@ if (!params?.q && !params?.category && !params?.categoryGroup && !params?.munici
 url.searchParams.set("random", "1");
 }
 
-const res = await fetch(url.toString(), { cache: "no-store" });
+// The public listing endpoint sends a short shared-cache lifetime. Do not
+// bypass it in the browser: doing so made every visitor re-run the same
+// Supabase query, even when a fresh public response was available.
+const controller = new AbortController();
+const timeout = window.setTimeout(() => controller.abort(), 12_000);
+let res: Response;
+try {
+  res = await fetch(url.toString(), { signal: controller.signal });
+} finally {
+  window.clearTimeout(timeout);
+}
 const data: ListingsResponse | { error: string } = await res.json();
 
 if (!res.ok || "error" in data) {

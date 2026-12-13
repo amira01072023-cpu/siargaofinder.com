@@ -40,7 +40,9 @@ const buildQuery = (head = false) => {
 let query = supabase
   .from("business_listings")
   .select("id, business_name, category, municipality, phone, email, website_url, socials, address, services, last_verified_at", {
-    count: "exact",
+    // Exact counts force a full count on every public search. A planner estimate
+    // keeps pagination responsive while the directory is under IO pressure.
+    count: "planned",
     head,
   })
   .in("municipality", SIARGAO_MUNICIPALITIES);

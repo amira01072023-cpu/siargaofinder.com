@@ -36,8 +36,12 @@ export async function GET(request: Request) {
   const source = String(searchParams.get("source") || "").trim();
   const category = String(searchParams.get("category") || "").trim();
   const search = String(searchParams.get("search") || "").trim();
+  const summary = searchParams.get("summary") === "1";
 
-  let query = admin.supabase.from("leads").select("*").order("created_at", { ascending: false });
+  let query = admin.supabase
+    .from("leads")
+    .select(summary ? "id,full_name,status" : "*")
+    .order("created_at", { ascending: false });
 
   if (status && ALLOWED_STATUSES.includes(status as LeadStatus)) {
     query = query.eq("status", status);

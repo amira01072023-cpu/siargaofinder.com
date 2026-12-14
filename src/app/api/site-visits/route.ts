@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { unstable_cache } from "next/cache";
 import { isAdminEmail } from "@/lib/admin-auth";
 import { rateLimitRequest, tooManyRequestsResponse } from "@/lib/rate-limit";
 import { supabaseAdmin } from "@/lib/supabase-admin";
@@ -6,6 +7,19 @@ import { createClient } from "@/lib/supabase-server";
 
 const MAX_PATH_LENGTH = 200;
 const MAX_VISITOR_KEY_LENGTH = 100;
+
+const getCachedVisitTotal = unstable_cache(
+  async () => {
+    const { count, error } = await supabaseAdmin
+      .from("site_visits")
+      .select("id", { count: "exact", head: true });
+
+    if (error) throw error;
+    return count ?? 0;
+  },
+  ["admin-site-visit-total-v1"],
+  { revalidate: 300 },
+);
 
 function normalizePath(input: unknown) {
   if (typeof input !== "string") return "/";
@@ -40,15 +54,14 @@ export async function GET() {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const { count, error } = await supabaseAdmin
-    .from("site_visits")
-    .select("*", { count: "exact", head: true });
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  try {
+    return NextResponse.json({ total: await getCachedVisitTotal() });
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Failed to count site visits" },
+      { status: 500 },
+    );
   }
-
-  return NextResponse.json({ total: count ?? 0 });
 }
 
 export async function POST(req: NextRequest) {

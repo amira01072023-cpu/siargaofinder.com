@@ -9,7 +9,10 @@ export async function GET(request: NextRequest) {
   const rawQuery = (new URL(request.url).searchParams.get("q") || "").trim().slice(0, 80);
   const normalized = rawQuery.toLowerCase();
 
-  if (normalized.length < 2) {
+  // A three-character minimum, paired with the client debounce, prevents a
+  // database search for every short keystroke while keeping municipality and
+  // category suggestions available locally.
+  if (normalized.length < 3) {
     return NextResponse.json({ suggestions: [] });
   }
 

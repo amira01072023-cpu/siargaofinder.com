@@ -238,7 +238,7 @@ const locallyLoadedUrlRef = useRef<string | null>(null);
 
 useEffect(() => {
   const query = q.trim();
-  if (query.length < 2) {
+  if (query.length < 3) {
     return;
   }
 
@@ -257,7 +257,7 @@ useEffect(() => {
         setSuggestions([]);
       }
     }
-  }, 250);
+  }, 400);
 
   return () => {
     controller.abort();

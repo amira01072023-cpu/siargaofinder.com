@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { unstable_cache } from "next/cache";
-import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { MapPin, Phone, Mail, Globe, ShieldCheck, Building2, CalendarCheck } from "lucide-react";
 import ListingActionBar from "@/components/ListingActionBar";
@@ -163,7 +162,10 @@ const data = await getAllListingRows(supabase);
 return findBestSlugMatch(data as Listing[], slug);
 }
 
-const getListing = cache(async function getListing(param: string): Promise<Listing | null> {
+// Detail pages are requested repeatedly by crawlers and visitors. Persist the
+// resolved record for the same period as the page so those requests do not
+// repeat the slug-search queries against Supabase.
+const getListing = unstable_cache(async function getListing(param: string): Promise<Listing | null> {
 const supabase = await getClient();
 if (!supabase) return null;
 
@@ -179,7 +181,7 @@ if (/^\d+$/.test(param)) {
 }
 
 return findListingBySlug(supabase, param);
-});
+}, ["listing-detail-v1"], { revalidate });
 
 async function getRelatedListings(listing: Listing): Promise<Listing[]> {
 const supabase = await getClient();

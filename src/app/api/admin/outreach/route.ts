@@ -30,8 +30,12 @@ export async function GET(request: Request) {
   const businessType = String(searchParams.get("business_type") || "").trim();
   const premiumInterest = String(searchParams.get("premium_interest") || "").trim();
   const search = String(searchParams.get("search") || "").trim();
+  const summary = searchParams.get("summary") === "1";
 
-  let query = admin.supabase.from("outreach_contacts").select("*").order("created_at", { ascending: false });
+  let query = admin.supabase
+    .from("outreach_contacts")
+    .select(summary ? "id,status" : "*")
+    .order("created_at", { ascending: false });
 
   if (status && ALLOWED_STATUSES.includes(status as OutreachStatus)) {
     query = query.eq("status", status);

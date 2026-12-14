@@ -33,11 +33,14 @@ export async function GET(request: Request) {
   const featured = String(searchParams.get("featured") || "").trim();
   const duplicates = String(searchParams.get("duplicates") || "").trim();
   const search = String(searchParams.get("search") || "").trim();
+  const summary = searchParams.get("summary") === "1";
 
   let query = admin.supabase
     .from("business_listings")
     .select(
-      "id,business_name,category,municipality,phone,email,website_url,address,services,socials,listing_status,is_featured,is_duplicate_flagged,claim_status,verification_notes,last_reviewed_at,last_reviewed_by"
+      summary
+        ? "id,listing_status"
+        : "id,business_name,category,municipality,phone,email,website_url,address,services,socials,listing_status,is_featured,is_duplicate_flagged,claim_status,verification_notes,last_reviewed_at,last_reviewed_by"
     )
     .order("id", { ascending: false });
 

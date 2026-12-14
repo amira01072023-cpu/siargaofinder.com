@@ -16,7 +16,7 @@ function escapeHtml(value: string) {
     .replace(/'/g, "&#39;");
 }
 
-export async function GET() {
+export async function GET(request: Request) {
 const supabase = await createClient();
 const {
 data: { user },
@@ -26,9 +26,10 @@ if (!isAdminEmail(user?.email)) {
 return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 }
 
+const summary = new URL(request.url).searchParams.get("summary") === "1";
 const { data, error } = await supabase
 .from("business_submissions")
-.select("*")
+.select(summary ? "id,business_name,status" : "*")
 .neq("status", "email_unverified")
 .order("created_at", { ascending: false });
 

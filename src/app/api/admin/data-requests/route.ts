@@ -16,15 +16,16 @@ async function requireAdmin() {
   return { ok: true as const, supabase };
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const admin = await requireAdmin();
     if (!admin.ok) return admin.response;
 
+    const summary = new URL(request.url).searchParams.get("summary") === "1";
     const adminDb = createAdminClient();
     const { data, error } = await adminDb
       .from("data_subject_requests")
-      .select("*")
+      .select(summary ? "id,full_name,status" : "*")
       .order("created_at", { ascending: false });
 
     if (error) {

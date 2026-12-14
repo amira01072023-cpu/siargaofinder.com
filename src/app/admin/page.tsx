@@ -143,13 +143,13 @@ export default function AdminDashboardPage() {
       setPanelErrors({});
 
       const [sRes, cRes, dRes, lRes, contentRes, outreachRes, listingsRes, vRes] = await Promise.all([
-        fetch("/api/admin/submissions", { cache: "no-store" }),
-        fetch("/api/admin/claims", { cache: "no-store" }),
-        fetch("/api/admin/data-requests", { cache: "no-store" }),
-        fetch("/api/admin/leads", { cache: "no-store" }),
-        fetch("/api/admin/content", { cache: "no-store" }),
-        fetch("/api/admin/outreach", { cache: "no-store" }),
-        fetch("/api/admin/listings", { cache: "no-store" }),
+        fetch("/api/admin/submissions?summary=1", { cache: "no-store" }),
+        fetch("/api/admin/claims?summary=1", { cache: "no-store" }),
+        fetch("/api/admin/data-requests?summary=1", { cache: "no-store" }),
+        fetch("/api/admin/leads?summary=1", { cache: "no-store" }),
+        fetch("/api/admin/content?summary=1", { cache: "no-store" }),
+        fetch("/api/admin/outreach?summary=1", { cache: "no-store" }),
+        fetch("/api/admin/listings?summary=1", { cache: "no-store" }),
         fetch("/api/site-visits", { cache: "no-store" }),
       ]);
 

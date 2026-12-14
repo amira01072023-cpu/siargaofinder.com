@@ -30,8 +30,12 @@ export async function GET(request: Request) {
   const priority = String(searchParams.get("priority") || "").trim();
   const category = String(searchParams.get("category") || "").trim();
   const search = String(searchParams.get("search") || "").trim();
+  const summary = searchParams.get("summary") === "1";
 
-  let query = admin.supabase.from("content_items").select("*").order("created_at", { ascending: false });
+  let query = admin.supabase
+    .from("content_items")
+    .select(summary ? "id,status" : "*")
+    .order("created_at", { ascending: false });
 
   if (status && ALLOWED_STATUSES.includes(status as ContentStatus)) {
     query = query.eq("status", status);

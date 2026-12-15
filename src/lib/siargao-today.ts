@@ -31,7 +31,6 @@ export type SiargaoTodayData = {
     high: { time: string; height: number } | null;
     low: { time: string; height: number } | null;
   } | null;
-  updatedLabel: string;
 };
 
 function weatherCondition(code: number | undefined) {
@@ -124,7 +123,6 @@ async function loadSiargaoToday(): Promise<SiargaoTodayData> {
           condition: weatherCondition(current.weather_code),
         },
     tides: marineResponse ? nextTideExtremes(marineResponse) : null,
-    updatedLabel: "Updates about every 15 minutes",
   };
 }
 

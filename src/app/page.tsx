@@ -4,6 +4,7 @@ import HomePageClient from "@/components/HomePageClient";
 import { getPublicListingFacets, getRecentlyAddedListings } from "@/lib/public-listing-data";
 import { getSiteUrl } from "@/lib/site-url";
 import { DEFAULT_SOCIAL_IMAGE } from "@/lib/seo-metadata";
+import { getSiargaoToday } from "@/lib/siargao-today";
 
 type PopularCategory = {
   name: string;
@@ -63,7 +64,11 @@ export default async function Page({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [initialData, recentListings] = await Promise.all([getHomeData(), getRecentlyAddedListings()]);
+  const [initialData, recentListings, siargaoToday] = await Promise.all([
+    getHomeData(),
+    getRecentlyAddedListings(),
+    getSiargaoToday(),
+  ]);
   const params = await searchParams;
   const parsedPage = Number(firstSearchParam(params.page));
   const initialSearch = {
@@ -74,5 +79,5 @@ export default async function Page({
     page: Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1,
   };
 
-  return <HomePageClient initialData={{ ...initialData, recentListings }} initialSearch={initialSearch} />;
+  return <HomePageClient initialData={{ ...initialData, recentListings, siargaoToday }} initialSearch={initialSearch} />;
 }

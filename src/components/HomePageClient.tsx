@@ -4,13 +4,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search, MapPin, Phone, Building2, BedDouble, Utensils, Waves, Car, Briefcase, School, Landmark, ShoppingBag, Fuel, Cross, PawPrint, ShoppingCart, ChevronLeft, ChevronRight, ArrowRight, HeartPulse, Route, Newspaper } from "lucide-react";
+import { Search, MapPin, Phone, Building2, BedDouble, Utensils, Waves, Car, Briefcase, School, Landmark, ShoppingBag, Fuel, Cross, PawPrint, ShoppingCart, ChevronLeft, ChevronRight, ArrowRight, HeartPulse, Route, Newspaper, CloudSun, Wind, ArrowDown, ArrowUp } from "lucide-react";
 import BusinessListingCard, { type BusinessListingCardData } from "@/components/BusinessListingCard";
 import SavedListingsPanel from "@/components/SavedListingsPanel";
 import PublicSiteHeader from "@/components/PublicSiteHeader";
 import { categoryMatchesGroup, getListingCategoryGroup, LISTING_CATEGORY_GROUPS } from "@/lib/listing-category-groups";
 import { listingHref } from "@/lib/listing-slugs";
 import { SIARGAO_MUNICIPALITIES } from "@/lib/siargao-municipalities";
+import type { SiargaoTodayData } from "@/lib/siargao-today";
 
 type Listing = {
 id: number;
@@ -57,6 +58,7 @@ type InitialHomeData = {
   municipalities: string[];
   popularCategories: PopularCategory[];
   recentListings?: BusinessListingCardData[];
+  siargaoToday?: SiargaoTodayData;
 };
 
 type InitialSearch = {
@@ -493,7 +495,7 @@ return (
           onChange={(e) => {
             const nextQuery = e.target.value;
             setQ(nextQuery);
-            if (nextQuery.trim().length < 2) {
+            if (nextQuery.trim().length < 3) {
               setSuggestions([]);
               setSuggestionsOpen(false);
             }
@@ -639,6 +641,41 @@ return (
 </form>
 </div>
 </section>
+
+{initialData.siargaoToday && (initialData.siargaoToday.weather || initialData.siargaoToday.tides) && (
+  <section className="siargao-today" aria-labelledby="siargao-today-title">
+    <div className="siargao-today__inner max-w-6xl mx-auto px-4">
+      <div className="siargao-today__heading">
+        <h2 id="siargao-today-title">Siargao Today</h2>
+      </div>
+      <div className="siargao-today__cards">
+        {initialData.siargaoToday.weather && (
+          <article className="siargao-today__card">
+            <span className="siargao-today__icon"><CloudSun size={22} aria-hidden="true" /></span>
+            <div>
+              <p className="siargao-today__label">Weather</p>
+              <p className="siargao-today__value">{initialData.siargaoToday.weather.temperature}°C · {initialData.siargaoToday.weather.condition}</p>
+              <p className="siargao-today__detail"><Wind size={14} aria-hidden="true" /> Feels {initialData.siargaoToday.weather.feelsLike}°C · Wind {initialData.siargaoToday.weather.windSpeed} km/h</p>
+            </div>
+          </article>
+        )}
+        {initialData.siargaoToday.tides && (
+          <article className="siargao-today__card">
+            <span className="siargao-today__icon siargao-today__icon--tide"><Waves size={22} aria-hidden="true" /></span>
+            <div>
+              <p className="siargao-today__label">Tides</p>
+              <p className="siargao-today__value">Marine level forecast</p>
+              <p className="siargao-today__detail siargao-today__detail--tides">
+                {initialData.siargaoToday.tides.high && <span><ArrowUp size={14} aria-hidden="true" /> High {initialData.siargaoToday.tides.high.time} · {initialData.siargaoToday.tides.high.height.toFixed(1)} m</span>}
+                {initialData.siargaoToday.tides.low && <span><ArrowDown size={14} aria-hidden="true" /> Low {initialData.siargaoToday.tides.low.time} · {initialData.siargaoToday.tides.low.height.toFixed(1)} m</span>}
+              </p>
+            </div>
+          </article>
+        )}
+      </div>
+    </div>
+  </section>
+)}
 
 {hasSearched && (
 <section id="results" ref={liveSectionRef} className="marketplace-section max-w-6xl mx-auto px-4 py-10" aria-busy={loading}>

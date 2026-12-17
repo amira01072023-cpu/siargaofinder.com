@@ -146,8 +146,6 @@ export const getRecentlyAddedListings = unstable_cache(
       .from("business_listings")
       .select("id,business_name,category,municipality,phone,email,website_url,address,last_verified_at")
       .in("municipality", SIARGAO_MUNICIPALITIES)
-      .not("created_at", "is", null)
-      .order("created_at", { ascending: false })
       .order("id", { ascending: false })
       .limit(6);
 

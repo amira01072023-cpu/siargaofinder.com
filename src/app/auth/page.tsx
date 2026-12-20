@@ -75,7 +75,7 @@ setLoading(true);
 
 if (isSignUp) {
 const authOrigin = getAuthOrigin();
-const confirmationRedirect = `${authOrigin}/auth/callback`;
+const confirmationRedirect = `${authOrigin}/auth/callback?redirectedFrom=${encodeURIComponent("/welcome")}`;
 const { error } = await supabase.auth.signUp({
   email,
   password,
@@ -106,7 +106,7 @@ void fetch("/api/auth/signup-notification", {
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ email, redirectTo: confirmationRedirect }),
 }).catch(() => {});
-return setMsg("Account created. Check your email if confirmation is enabled.");
+return setMsg("Account created. Check your email to confirm it, then choose whether to list a business or browse the directory.");
 }
 
 await supabase.auth.signOut();

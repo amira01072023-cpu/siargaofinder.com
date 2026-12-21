@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { LISTING_CATEGORY_GROUPS } from "@/lib/listing-category-groups";
 import { SIARGAO_MUNICIPALITIES } from "@/lib/siargao-municipalities";
-import { supabase } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabase-admin";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
 
   const safeQuery = rawQuery.replace(/[,%()]/g, " ").replace(/\s+/g, " ").trim();
   if (safeQuery) {
-    const result = await supabase
+    const result = await supabaseAdmin
       .from("business_listings")
       .select("business_name, category, municipality")
       .ilike("business_name", `%${safeQuery}%`)

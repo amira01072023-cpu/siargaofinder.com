@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { unstable_cache } from "next/cache";
-import { createClient } from "@supabase/supabase-js";
+import { supabaseAdmin } from "@/lib/supabase-admin";
 import { MapPin, Phone, Mail, Globe, ShieldCheck, Building2, CalendarCheck } from "lucide-react";
 import ListingActionBar from "@/components/ListingActionBar";
 import SaveListingButton from "@/components/SaveListingButton";
@@ -43,10 +43,8 @@ return `https://www.google.com/maps/search/?api=1&query=${query}`;
 }
 
 async function getClient() {
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-if (!supabaseUrl || !supabaseAnon) return null;
-return createClient(supabaseUrl, supabaseAnon);
+if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
+return supabaseAdmin;
 }
 
 const listingSelect = "id,business_name,category,municipality,phone,email,website_url,address,services,last_verified_at";

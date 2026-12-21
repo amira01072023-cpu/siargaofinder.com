@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getListingCategoryGroup } from "@/lib/listing-category-groups";
 import { inferListingSearchIntent } from "@/lib/listing-search-intent";
 import { SIARGAO_MUNICIPALITIES } from "@/lib/siargao-municipalities";
-import { supabase } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabase-admin";
 
 const RANDOM_LISTINGS_POOL_SIZE = 50;
 
@@ -38,7 +38,7 @@ const effectiveMunicipality = municipality || inferredIntent.municipality;
 const useBusinessNameSearch = Boolean(q && !inferredIntent.categoryGroup && !inferredIntent.municipality);
 
 const buildQuery = (head = false) => {
-let query = supabase
+let query = supabaseAdmin
   .from("business_listings")
   .select("id, business_name, category, municipality, phone, email, website_url, socials, address, services, last_verified_at", {
     // Exact counts force a full count on every public search. A planner estimate

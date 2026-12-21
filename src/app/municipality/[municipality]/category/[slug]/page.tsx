@@ -3,7 +3,7 @@ import Link from "next/link";
 import { permanentRedirect } from "next/navigation";
 import { cache } from "react";
 import { ArrowRight, Building2, MapPin } from "lucide-react";
-import { createClient } from "@supabase/supabase-js";
+import { supabaseAdmin } from "@/lib/supabase-admin";
 import BusinessListingCard from "@/components/BusinessListingCard";
 import PublicSiteHeader from "@/components/PublicSiteHeader";
 import {
@@ -32,13 +32,11 @@ type Listing = {
 const MIN_INDEXABLE_MUNICIPALITY_CATEGORY_LISTINGS = 5;
 
 const getMunicipalityCategoryListings = cache(async function getMunicipalityCategoryListings(municipalitySlug: string, categorySlug: string): Promise<Listing[]> {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!supabaseUrl || !supabaseAnon) return [];
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return [];
 
   const municipality = slugToMunicipality(municipalitySlug);
   const terms = getCategorySearchTerms(categorySlug);
-  const supabase = createClient(supabaseUrl, supabaseAnon);
+  const supabase = supabaseAdmin;
 
   const results = await Promise.all(
     terms.map((term) =>

@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache";
-import { createClient } from "@supabase/supabase-js";
+import { createAdminClient } from "@/lib/supabase-admin";
 import { SIARGAO_MUNICIPALITIES } from "@/lib/siargao-municipalities";
 import { getIndexableUniqueBusinessListings } from "@/lib/listing-completeness";
 
@@ -32,11 +32,8 @@ export type ListingBucket = {
 };
 
 function getPublicSupabaseClient() {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-  if (!supabaseUrl || !supabaseAnon) return null;
-  return createClient(supabaseUrl, supabaseAnon);
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  return createAdminClient();
 }
 
 function buildBuckets(values: Array<string | null | undefined>): ListingBucket[] {

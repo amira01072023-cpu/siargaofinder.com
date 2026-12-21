@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { unstable_cache } from "next/cache";
-import { createClient } from "@supabase/supabase-js";
+import { supabaseAdmin } from "@/lib/supabase-admin";
 import { getSiteUrl } from "@/lib/site-url";
 import { getIndexableUniqueBusinessListings } from "@/lib/listing-completeness";
 import { listingHref } from "@/lib/listing-slugs";
@@ -16,11 +16,9 @@ export const revalidate = 21600;
 
 const getSitemapRows = unstable_cache(
 async () => {
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-if (!supabaseUrl || !supabaseAnon) return { listings: [] };
+if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return { listings: [] };
 
-const supabase = createClient(supabaseUrl, supabaseAnon);
+const supabase = supabaseAdmin;
 const listings = [];
 
 for (let from = 0; from < 5000; from += LISTING_BATCH_SIZE) {

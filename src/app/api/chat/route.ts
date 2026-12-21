@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabase-admin";
 import { rateLimitRequest, tooManyRequestsResponse } from "@/lib/rate-limit";
 
 const MAX_MESSAGE_LENGTH = 120;
@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
     const city = detectMunicipality(text);
     const category = detectCategory(text);
 
-    let query = supabase
+    let query = supabaseAdmin
       .from("business_listings")
       .select("id,business_name,category,municipality,phone,website_url")
       .limit(5)

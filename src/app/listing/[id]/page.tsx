@@ -156,7 +156,7 @@ if (/^\d+$/.test(param)) {
 }
 
 return findListingBySlug(supabase, param);
-}, ["listing-detail-v1"], { revalidate });
+}, ["listing-detail-v2"], { revalidate });
 
 async function getRelatedListings(listing: Listing): Promise<Listing[]> {
 const supabase = await getClient();

@@ -188,6 +188,7 @@ export default function SiargaoMotorbikeRentalGuidePage() {
                 </p>
                 <p className="mt-2"><strong>Best for:</strong> Clear pricing, easy booking, and no passport deposit</p>
                 <p className="mt-2"><strong>WhatsApp:</strong> <a href="https://wa.me/639758888815" target="_blank" rel="noreferrer" className="link-inline">+63 975 888 8815</a></p>
+                <p className="mt-2"><strong>Website:</strong> <a href="https://goldenbellsiargao.com/" target="_blank" rel="noreferrer" className="link-inline">goldenbellsiargao.com</a></p>
                 <p className="mt-2"><strong>Email:</strong> goldenbellmotorbikesiargao@gmail.com</p>
                 <p className="mt-2"><strong>Area:</strong> Tourism Road, General Luna</p>
               </div>

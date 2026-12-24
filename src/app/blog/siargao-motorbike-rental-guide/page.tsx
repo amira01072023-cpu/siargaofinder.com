@@ -187,7 +187,7 @@ export default function SiargaoMotorbikeRentalGuidePage() {
                   Their website also mentions no passport deposit, two helmets, a phone holder, WhatsApp support, and delivery around General Luna and nearby areas.
                 </p>
                 <p className="mt-2"><strong>Best for:</strong> Clear pricing, easy booking, and no passport deposit</p>
-                <p className="mt-2"><strong>Contact:</strong> +63 995 869 2455</p>
+                <p className="mt-2"><strong>WhatsApp:</strong> <a href="https://wa.me/639758888815" target="_blank" rel="noreferrer" className="link-inline">+63 975 888 8815</a></p>
                 <p className="mt-2"><strong>Email:</strong> goldenbellmotorbikesiargao@gmail.com</p>
                 <p className="mt-2"><strong>Area:</strong> Tourism Road, General Luna</p>
               </div>
